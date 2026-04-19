@@ -1,0 +1,88 @@
+-- GEMINI PRO: DUELOS (MOBILE TOUCH FIX)
+local Player = game.Players.LocalPlayer
+local UIS = game:GetService("UserInputService")
+
+-- Limpieza de residuos
+local oldUI = Player.PlayerGui:FindFirstChild("DuelosV4")
+if oldUI then oldUI:Destroy() end
+
+-- Creación de Interfaz Nativa
+local UI = Instance.new("ScreenGui", Player.PlayerGui)
+UI.Name = "DuelosV4"
+UI.ResetOnSpawn = false
+
+local Main = Instance.new("Frame", UI)
+Main.Size = UDim2.new(0, 160, 0, 110)
+Main.Position = UDim2.new(0.5, -80, 0.2, 0)
+Main.BackgroundColor3 = Color3.fromRGB(10, 10, 10)
+Main.BorderSizePixel = 2
+Main.BorderColor3 = Color3.fromRGB(0, 255, 150)
+Main.Active = true
+
+-- >>> SISTEMA DE MOVIMIENTO TÁCTIL (PRO) <<<
+local dragging, dragInput, dragStart, startPos
+
+Main.InputBegan:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+        dragging = true
+        dragStart = input.Position
+        startPos = Main.Position
+        
+        input.Changed:Connect(function()
+            if input.UserInputState == Enum.UserInputState.End then
+                dragging = false
+            end
+        end)
+    end
+end)
+
+Main.InputChanged:Connect(function(input)
+    if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
+        dragInput = input
+    end
+end)
+
+UIS.InputChanged:Connect(function(input)
+    if input == dragInput and dragging then
+        local delta = input.Position - dragStart
+        Main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
+    end
+end)
+-- >>> FIN SISTEMA DE MOVIMIENTO <<<
+
+-- Botones Pro
+local function createButton(text, pos, color, func)
+    local b = Instance.new("TextButton", Main)
+    b.Size = UDim2.new(0.9, 0, 0, 40)
+    b.Position = UDim2.new(0.05, 0, 0, pos)
+    b.Text = text
+    b.BackgroundColor3 = color
+    b.TextColor3 = Color3.new(1, 1, 1)
+    b.Font = Enum.Font.GothamBold
+    b.TextSize = 12
+    b.BorderSizePixel = 0
+    b.MouseButton1Click:Connect(func)
+    return b
+end
+
+-- 1. Hitbox Gigante (Alcance de 15 studs)
+createButton("HITBOX GIGANTE", 10, Color3.fromRGB(180, 0, 0), function()
+    for _, v in pairs(game.Players:GetPlayers()) do
+        if v ~= Player and v.Character and v.Character:FindFirstChild("HumanoidRootPart") then
+            local hrp = v.Character.HumanoidRootPart
+            hrp.Size = Vector3.new(15, 15, 15)
+            hrp.Transparency = 0.6
+            hrp.Color = Color3.new(1, 0, 0)
+            hrp.CanCollide = false
+        end
+    end
+end)
+
+-- 2. Velocidad Pro
+createButton("VELOCIDAD PRO", 60, Color3.fromRGB(0, 100, 200), function()
+    if Player.Character and Player.Character:FindFirstChild("Humanoid") then
+        Player.Character.Humanoid.WalkSpeed = 35
+    end
+end)
+
+print("💠 Gemini Pro Movible cargado correctamente.")
